@@ -52,6 +52,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.10.2"
+      - name: Restore owner-approved reader sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="jaib-reader-approved-sources-v1.2.zip"
+          TARGET="android-jeeb-relay/app/src/main/java/com/madhmoun/jeebrelay"
+          test -f "$ARCHIVE"
+          unzip -j -o "$ARCHIVE" -d "$TARGET"
+          test -f "$TARGET/JaibAccessibilityService.java"
+          test -f "$TARGET/RelayHttpClient.java"
+          test -f "$TARGET/RelayJobService.java"
+          test -f "$TARGET/ScreenRelayPayload.java"
       - name: Build unsigned release APK
         run: gradle -p android-jeeb-relay --no-daemon assembleRelease
       - name: Align, sign and verify end-user APK
