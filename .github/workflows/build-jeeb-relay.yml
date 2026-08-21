@@ -71,7 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           UNSIGNED="android-jeeb-relay/app/build/outputs/apk/release/app-release-unsigned.apk"
-          APK="android-jeeb-relay/app/build/outputs/apk/release/madhmoun-jeeb-reader-v1.2.0.apk"
+          APK="android-jeeb-relay/app/build/outputs/apk/release/madhmoun-jeeb-reader-v1.2.1.apk"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           KEYSTORE="$RUNNER_TEMP/jeeb-reader-release.jks"
           KEY_PASS="$(openssl rand -hex 24)"
@@ -95,7 +95,7 @@ jobs:
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
-          grep -F "package: name='com.madhmoun.jeebrelay.universal' versionCode='6' versionName='1.2.0'" /tmp/apk-badging.txt
+          grep -F "package: name='com.madhmoun.jeebrelay.universal' versionCode='7' versionName='1.2.1'" /tmp/apk-badging.txt
           grep -F "sdkVersion:'21'" /tmp/apk-badging.txt
           if grep -Fq "application-debuggable" /tmp/apk-badging.txt; then
             echo "Refusing to publish a debuggable APK" >&2
@@ -104,6 +104,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: madhmoun-jeeb-relay-release-apk
-          path: android-jeeb-relay/app/build/outputs/apk/release/madhmoun-jeeb-reader-v1.2.0.apk
+          path: android-jeeb-relay/app/build/outputs/apk/release/madhmoun-jeeb-reader-v1.2.1.apk
           if-no-files-found: error
           retention-days: 30
