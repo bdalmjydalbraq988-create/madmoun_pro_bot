@@ -52,14 +52,34 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.10.2"
-      - name: Build end-user release APK
+      - name: Build unsigned release APK
         run: gradle -p android-jeeb-relay --no-daemon assembleRelease
-      - name: Verify package, alignment, SDK and signatures
+      - name: Align, sign and verify end-user APK
         shell: bash
         run: |
           set -euo pipefail
-          APK="android-jeeb-relay/app/build/outputs/apk/release/app-release.apk"
+          UNSIGNED="android-jeeb-relay/app/build/outputs/apk/release/app-release-unsigned.apk"
+          APK="android-jeeb-relay/app/build/outputs/apk/release/madhmoun-jeeb-reader-v1.2.0.apk"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          KEYSTORE="$RUNNER_TEMP/jeeb-reader-release.jks"
+          KEY_PASS="$(openssl rand -hex 24)"
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE" \
+            -storepass "$KEY_PASS" \
+            -keypass "$KEY_PASS" \
+            -alias jeeb-reader \
+            -keyalg RSA -keysize 4096 -validity 3650 \
+            -dname "CN=Madhmoun Jeeb Reader,OU=Madhmoun,O=Madhmoun,L=Aden,C=YE"
+          "$BUILD_TOOLS/zipalign" -f -v 4 "$UNSIGNED" "$APK"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias jeeb-reader \
+            --ks-pass "pass:$KEY_PASS" \
+            --key-pass "pass:$KEY_PASS" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            "$APK"
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
@@ -72,6 +92,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: madhmoun-jeeb-relay-release-apk
-          path: android-jeeb-relay/app/build/outputs/apk/release/app-release.apk
+          path: android-jeeb-relay/app/build/outputs/apk/release/madhmoun-jeeb-reader-v1.2.0.apk
           if-no-files-found: error
           retention-days: 30
