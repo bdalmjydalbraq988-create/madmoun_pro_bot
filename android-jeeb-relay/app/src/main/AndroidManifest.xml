@@ -3,6 +3,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Android 11 package visibility: required before querying or opening Jaib. -->
+    <queries>
+        <package android:name="com.ahd.jaib" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
