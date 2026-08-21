@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مضمون جيب الداخلي</string>
+    <string name="accessibility_description">قراءة بيانات التحويلات الواردة من شاشة جيب الرسمية والتحقق منها في متجر مضمون.</string>
+</resources>

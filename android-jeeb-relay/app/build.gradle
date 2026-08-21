@@ -7,15 +7,21 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.madhmoun.jeebrelay"
-        minSdk 26
+        // A final end-user package, separate from every rejected debug test package.
+        applicationId "com.madhmoun.jeebrelay.universal"
+        minSdk 21
         targetSdk 35
-        versionCode 1
-        versionName "1.0.0"
+        versionCode 7
+        versionName "1.2.1"
     }
 
     buildTypes {
+        debug {
+            // Local development only. Production CI signs the release APK with
+            // a run-specific private key that is never committed to GitHub.
+        }
         release {
+            // Keep this unsigned here. CI aligns and signs the release APK.
             minifyEnabled true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
